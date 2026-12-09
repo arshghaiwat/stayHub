@@ -1,0 +1,49 @@
+package com.maverickTech.stayHub.entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@Entity
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "unique_hotel_roomtype",
+        columnNames = {"hotel_id", "room_type_id", "date"}
+))
+
+public class Inventory extends AuditableEntity{
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long inventoryId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="hotel_id", nullable = false)
+    private Hotel hotel;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="room_type_id", nullable = false)
+    private RoomType roomType;
+
+    @Column(nullable = false, columnDefinition = "INTEGER DEFAULT 0")
+    private Integer bookedCount;
+
+    @Column(nullable = false)
+    private Integer totalCount;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal surgeFactor;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal price;
+    // basePrice * surgeFactor
+
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private Boolean closed;
+}
