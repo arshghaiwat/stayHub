@@ -21,7 +21,7 @@ public class Hotel extends AuditableEntity {
     private Long hotelId;
 
     @OneToMany(mappedBy = "hotel")
-    private List<RoomType> roomTypes = new ArrayList<>();
+    private List<RoomType> roomType = new ArrayList<>();
 
     @Column(nullable = false)
     private String hotelName;
@@ -29,7 +29,7 @@ public class Hotel extends AuditableEntity {
     private String hotelCity;
 
     @Column(nullable = false)
-    private String hotelActiveStatus;
+    private Boolean hotelActiveStatus;
 
     @Column(columnDefinition = "TEXT[]")
     private String[] hotelImage;
@@ -39,5 +39,10 @@ public class Hotel extends AuditableEntity {
 
     @Embedded
     private HotelContactInfo contactInfo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = true)
+    private User owner;
+
 
 }

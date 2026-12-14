@@ -1,5 +1,7 @@
 package com.maverickTech.stayHub.config;
 
+import com.maverickTech.stayHub.dto.HotelDto;
+import com.maverickTech.stayHub.entity.Hotel;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,7 +13,15 @@ public class AppConfig {
 
     @Bean
     public ModelMapper modelMapper(){
-        return new ModelMapper();
+
+        ModelMapper modelMapper = new ModelMapper();
+
+        modelMapper.typeMap(HotelDto.class, Hotel.class)
+                .addMappings(mapper ->
+                        mapper.skip(Hotel::setHotelId)
+                );
+
+        return modelMapper;
     }
 
     @Bean

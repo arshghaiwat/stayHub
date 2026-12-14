@@ -15,5 +15,7 @@ public class HotelContactInfo {
 
     private String email;
 
-    private String location;
+    private Double latitude;
+
+    private Double longitude;
 }

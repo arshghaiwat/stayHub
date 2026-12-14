@@ -1,10 +1,10 @@
 package com.maverickTech.stayHub.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -13,7 +13,9 @@ import java.math.BigDecimal;
         name = "unique_hotel_roomtype",
         columnNames = {"hotel_id", "room_type_id", "date"}
 ))
-
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Inventory extends AuditableEntity{
 
     @Id
@@ -27,6 +29,9 @@ public class Inventory extends AuditableEntity{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="room_type_id", nullable = false)
     private RoomType roomType;
+
+    @Column(nullable = false)
+    private LocalDate date;
 
     @Column(nullable = false, columnDefinition = "INTEGER DEFAULT 0")
     private Integer bookedCount;
