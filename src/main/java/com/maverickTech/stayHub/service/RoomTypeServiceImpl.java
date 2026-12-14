@@ -86,7 +86,7 @@ public class RoomTypeServiceImpl implements RoomTypeService{
         RoomType roomType = roomTypeRepository.findById(roomTypeId)
                 .orElseThrow(()-> new ResourceNotFoundException("Room does not exist with the given ID " + roomTypeId));
 
-        inventoryService.deleteFutureInventories(roomType);
+        inventoryService.deleteAllInventories(roomType);
         roomTypeRepository.deleteById(roomTypeId);
 
         //TODO: delete all future repositories for this room

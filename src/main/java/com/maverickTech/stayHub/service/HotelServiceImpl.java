@@ -1,12 +1,14 @@
 package com.maverickTech.stayHub.service;
 
 import com.maverickTech.stayHub.dto.HotelDto;
+import com.maverickTech.stayHub.dto.HotelInfoDto;
 import com.maverickTech.stayHub.dto.RoomTypeDto;
 import com.maverickTech.stayHub.entity.Hotel;
 import com.maverickTech.stayHub.entity.RoomType;
 import com.maverickTech.stayHub.exception.ResourceNotFoundException;
 import com.maverickTech.stayHub.repository.HotelRepository;
 import com.maverickTech.stayHub.repository.InventoryRepository;
+import com.maverickTech.stayHub.repository.RoomTypeRepository;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ public class HotelServiceImpl implements HotelService {
     private final HotelRepository hotelRepository;
     private final ModelMapper modelMapper;
     private final InventoryService inventoryService;
+    private final RoomTypeRepository roomTypeRepository;
 
     @Override
     public HotelDto createNewHotel(@Valid @RequestBody HotelDto hotelDto) {
@@ -88,7 +91,8 @@ public class HotelServiceImpl implements HotelService {
 
 
         for(RoomType roomType: hotel.getRoomType()){
-            inventoryService.deleteFutureInventories(roomType);
+            inventoryService.deleteAllInventories(roomType);
+            roomTypeRepository.deleteById(roomType.getRoomTypeId());
         }
 
         hotelRepository.deleteById(hotelId);
@@ -116,5 +120,27 @@ public class HotelServiceImpl implements HotelService {
         for(RoomType roomType: hotel.getRoomType()){
             inventoryService.initializeRoomForAYear(roomType);
         }
+    }
+
+
+    @Override
+    public HotelInfoDto getHotelInfoById(Long hotelId) {
+        log.info("Activating hotel with ID: {}", hotelId);
+
+        Hotel hotel = hotelRepository
+                .findById(hotelId)
+                .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
+
+        List<RoomType> roomTypes = roomTypeRepository.findByHotelAndActiveStatusTrue(hotel);
+
+        HotelDto hotelDto = modelMapper.map(hotel, HotelDto.class);
+
+        List<RoomTypeDto> roomTypeDtos = hotel
+                .getRoomType()
+                .stream()
+                .map((element) -> modelMapper.map(element, RoomTypeDto.class))
+                .toList();
+
+        return new HotelInfoDto(hotelDto, roomTypeDtos);
     }
 }

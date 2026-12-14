@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -16,7 +17,7 @@ public class Payment extends AuditableEntity {
     private Long paymentId;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name="booking_id", nullable = false)
+    @JoinColumn(name="booking_id")
     private Booking booking;
 
     @Column(unique = true, nullable = false)
@@ -28,7 +29,6 @@ public class Payment extends AuditableEntity {
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
-
 
 
 }

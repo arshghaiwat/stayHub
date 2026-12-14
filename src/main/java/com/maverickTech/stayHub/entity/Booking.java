@@ -2,15 +2,19 @@ package com.maverickTech.stayHub.entity;
 
 import com.maverickTech.stayHub.entity.enums.BookingStatus;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
 @Entity
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Booking extends AuditableEntity{
 
     @Id
@@ -28,9 +32,6 @@ public class Booking extends AuditableEntity{
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="room_type_id", nullable = false)
     private RoomType roomType;
-
-    @OneToMany(mappedBy ="booking",fetch =  FetchType.LAZY)
-    private List<Payment> payments;
 
     @Column(nullable = false)
     private Integer roomsCount;
@@ -51,7 +52,11 @@ public class Booking extends AuditableEntity{
             joinColumns = @JoinColumn(name = "booking_id"),
             inverseJoinColumns = @JoinColumn(name = "guest_id")
     )
-    private List<Guest> guests;
+    private Set<Guest> guests;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal amount;
+
 
 
 }
