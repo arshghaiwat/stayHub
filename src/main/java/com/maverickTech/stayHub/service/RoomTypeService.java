@@ -11,8 +11,8 @@ public interface RoomTypeService {
 
     List<RoomTypeDto> getAllRoomsInHotel(Long hotelId);
 
-    RoomTypeDto getRoomByID(Long roomTypeId);
+    RoomTypeDto getRoomByID(Long hotelId, Long roomTypeId);
 
-    void deleteRoomById(Long roomTypeId);
+    void deleteRoomById(Long hotelId,Long roomTypeId);
 
 }

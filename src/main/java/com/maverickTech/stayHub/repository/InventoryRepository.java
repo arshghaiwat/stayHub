@@ -24,7 +24,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
         SELECT DISTINCT i.hotel
                 FROM Inventory i
                         WHERE i.city = :city
-                                AND i.date BETWEEN :startDate AND :endDate
+                                AND i.date >= :startDate AND i.date < :endDate
                                         AND i.closed = false
                                                 AND (i.totalCount - i.bookedCount - i.reservedCount) >= :roomsCount
         GROUP BY i.hotel, i.roomType

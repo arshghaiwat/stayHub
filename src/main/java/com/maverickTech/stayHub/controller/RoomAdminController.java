@@ -1,6 +1,7 @@
 package com.maverickTech.stayHub.controller;
 
 import com.maverickTech.stayHub.dto.RoomTypeDto;
+import com.maverickTech.stayHub.entity.RoomType;
 import com.maverickTech.stayHub.service.RoomTypeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,13 +31,14 @@ public class RoomAdminController {
     }
 
     @GetMapping("/{roomTypeId}")
-    public ResponseEntity<RoomTypeDto> getRoomById(@PathVariable Long roomTypeId){
-        return ResponseEntity.ok(roomTypeService.getRoomByID(roomTypeId));
+    public ResponseEntity<RoomTypeDto> getRoomById(@PathVariable Long hotelId, @PathVariable Long roomTypeId ){
+        return ResponseEntity.ok(roomTypeService.getRoomByID(hotelId,roomTypeId));
     }
 
     @DeleteMapping("/{roomTypeId}")
-    public ResponseEntity<RoomTypeDto> deleteRoomById(@PathVariable Long roomTypeId){
-        roomTypeService.deleteRoomById(roomTypeId);
+    public ResponseEntity<Void> deleteRoomById(@PathVariable Long hotelId,@PathVariable Long roomTypeId){
+
+        roomTypeService.deleteRoomById(hotelId,roomTypeId);
         return ResponseEntity.noContent().build();
     }
 

@@ -41,6 +41,7 @@ public class InventoryServiceImpl implements InventoryService{
                     .hotel(roomType.getHotel())
                     .roomType(roomType)
                     .bookedCount(0)
+                    .reservedCount(0)
                     .city(roomType.getHotel().getHotelCity())
                     .date(today)
                     .price(roomType.getBasePrice())

@@ -75,7 +75,20 @@ public class BookingServiceImpl implements BookingService{
     @Transactional
     public BookingDto initialiseBooking(BookingRequest bookingRequest) {
 
-        log.info("Initializing booking for hotel: {}, roomType: {}, dates {} - {}", bookingRequest.getHotelId(), bookingRequest.getHotelId(), bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate());
+        log.info("Initializing booking for hotel: {}, roomType: {}, dates {} - {}", bookingRequest.getHotelId(), bookingRequest.getRoomTypeId(), bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate());
+
+        if (bookingRequest.getCheckInDate() == null ||
+                bookingRequest.getCheckOutDate() == null ||
+                !bookingRequest.getCheckOutDate()
+                        .isAfter(bookingRequest.getCheckInDate())) {
+
+            throw new IllegalArgumentException("Invalid booking dates");
+        }
+
+        if (bookingRequest.getRoomsCount() == null ||
+                bookingRequest.getRoomsCount() <= 0) {
+            throw new IllegalArgumentException("Rooms count must be positive");
+        }
 
         //get hotel
         Hotel hotel = hotelRepository
@@ -84,8 +97,23 @@ public class BookingServiceImpl implements BookingService{
 
         //check roomType
         RoomType roomType = roomTypeRepository
-                .findById(bookingRequest.getRoomTypeId())
-                .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with id: "+ bookingRequest.getRoomTypeId()));
+                .findByRoomTypeIdAndHotelId(bookingRequest.getHotelId(), bookingRequest.getRoomTypeId())
+                .orElseThrow(()-> new ResourceNotFoundException("Room not found with id: "+ bookingRequest.getRoomTypeId()));
+
+        if (!Boolean.TRUE.equals(hotel.getHotelActiveStatus())) {
+            throw new IllegalStateException("Hotel is currently inactive");
+        }
+
+        if (!Boolean.TRUE.equals(roomType.getActiveStatus())) {
+            throw new IllegalStateException("Room type is currently inactive");
+        }
+
+        if (!roomType.getHotel().getHotelId()
+                .equals(hotel.getHotelId())) {
+            throw new IllegalArgumentException(
+                    "Room type does not belong to this hotel"
+            );
+        }
 
         //find inventory for this and lock inventory
         List<Inventory> inventoryList =  inventoryRepository.findAndLockAvailableInventory(
@@ -95,18 +123,8 @@ public class BookingServiceImpl implements BookingService{
                 bookingRequest.getRoomsCount()
         );
 
-        if (!roomType.getHotel().getHotelId()
-                .equals(hotel.getHotelId())) {
-            throw new IllegalArgumentException(
-                    "Room type does not belong to this hotel"
-            );
-        }
 
-        if (!bookingRequest.getCheckOutDate().isAfter(bookingRequest.getCheckInDate())) {
-            throw new IllegalArgumentException(
-                    "Check-out date must be after check-in date"
-            );
-        }
+
         long daysCount = ChronoUnit.DAYS.between(bookingRequest.getCheckInDate(), bookingRequest.getCheckOutDate());
 
         if(inventoryList.size() != daysCount){
@@ -116,6 +134,14 @@ public class BookingServiceImpl implements BookingService{
         //Reserve Rooms or update bookedCount
 
         for( Inventory inventory: inventoryList){
+            int available = inventory.getTotalCount() - inventory.getReservedCount() - inventory.getBookedCount();
+
+            if(available < bookingRequest.getRoomsCount()){
+                throw new IllegalStateException(
+                        "Rooms are no longer available"
+                );
+            }
+
             inventory.setReservedCount(inventory.getReservedCount() + bookingRequest.getRoomsCount());
         }
 

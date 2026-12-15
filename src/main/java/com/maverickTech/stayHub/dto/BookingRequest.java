@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 @Data
 public class BookingRequest {
-    private Long HotelId;
+    private Long hotelId;
     private Long roomTypeId;
     private LocalDate checkInDate;
     private LocalDate checkOutDate;

@@ -68,11 +68,11 @@ public class RoomTypeServiceImpl implements RoomTypeService{
     }
 
     @Override
-    public RoomTypeDto getRoomByID(Long roomTypeId) {
+    public RoomTypeDto getRoomByID(Long hotelId, Long roomTypeId) {
         log.info("Getting the room with ID: {}", roomTypeId);
 
-        RoomType roomType = roomTypeRepository.findById(roomTypeId)
-                .orElseThrow(()-> new ResourceNotFoundException("Room does not exist with the given ID " + roomTypeId));
+        RoomType roomType = roomTypeRepository.findByRoomTypeIdAndHotelId(hotelId,roomTypeId)
+                .orElseThrow(()-> new ResourceNotFoundException("Room does not exist in this hotel with the given ID " + roomTypeId));
 
 
         return modelMapper.map(roomType, RoomTypeDto.class);
@@ -80,14 +80,19 @@ public class RoomTypeServiceImpl implements RoomTypeService{
 
     @Override
     @Transactional
-    public void deleteRoomById(Long roomTypeId) {
+    public void deleteRoomById(Long hotelId, Long roomTypeId) {
         log.info("Deleting the room with ID: {}", roomTypeId);
 
-        RoomType roomType = roomTypeRepository.findById(roomTypeId)
-                .orElseThrow(()-> new ResourceNotFoundException("Room does not exist with the given ID " + roomTypeId));
+
+        RoomType roomType = roomTypeRepository
+                .findByRoomTypeIdAndHotelId(hotelId, roomTypeId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Room type " + roomTypeId +
+                                " does not exist in hotel " + hotelId
+                ));
 
         inventoryService.deleteAllInventories(roomType);
-        roomTypeRepository.deleteById(roomTypeId);
+        roomTypeRepository.delete(roomType);
 
         //TODO: delete all future repositories for this room
 
