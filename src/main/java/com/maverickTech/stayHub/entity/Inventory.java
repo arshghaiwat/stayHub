@@ -47,7 +47,7 @@ public class Inventory extends AuditableEntity{
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
-    // basePrice * surgeFactor
+    // price of inventory on that particular day
 
     @Column(nullable = false)
     private String city;

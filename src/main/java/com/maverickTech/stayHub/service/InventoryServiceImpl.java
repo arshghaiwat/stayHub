@@ -1,12 +1,14 @@
 package com.maverickTech.stayHub.service;
 
 import com.maverickTech.stayHub.dto.HotelDto;
+import com.maverickTech.stayHub.dto.HotelPriceDto;
 import com.maverickTech.stayHub.dto.HotelSearchRequest;
 import com.maverickTech.stayHub.dto.RoomTypeDto;
 import com.maverickTech.stayHub.entity.Hotel;
 import com.maverickTech.stayHub.entity.Inventory;
 import com.maverickTech.stayHub.entity.RoomType;
 import com.maverickTech.stayHub.exception.ResourceNotFoundException;
+import com.maverickTech.stayHub.repository.HotelMinPriceRepository;
 import com.maverickTech.stayHub.repository.HotelRepository;
 import com.maverickTech.stayHub.repository.InventoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class InventoryServiceImpl implements InventoryService{
+    private final HotelMinPriceRepository hotelMinPriceRepository;
     private final HotelRepository hotelRepository;
 
     private final ModelMapper modelMapper;
@@ -60,6 +63,27 @@ public class InventoryServiceImpl implements InventoryService{
         log.info("Deleting the inventories of room with ID: {}", roomType.getRoomTypeId());
         LocalDate today = LocalDate.now();
         inventoryRepository.deleteByRoomType(roomType);
+    }
+
+    @Override
+    public Page<HotelPriceDto> searchHotelWithPrice(HotelSearchRequest hotelSearchRequest) {
+        log.info("Searching hotel list with avg price in {}", hotelSearchRequest.getCity());
+
+        Pageable pageable = PageRequest.of(hotelSearchRequest.getPage(), hotelSearchRequest.getSize());
+
+        if(hotelSearchRequest.getEndDate().isAfter(hotelSearchRequest.getStartDate())){
+            throw new IllegalArgumentException(
+                    "Check-out date must be after check-in date"
+            );
+        }
+
+        long dateCount = ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(), hotelSearchRequest.getEndDate());
+
+        Page<HotelPriceDto> hotelPriceDtos = hotelMinPriceRepository.findHotelsWithPrice(hotelSearchRequest.getCity(),
+                hotelSearchRequest.getStartDate(), hotelSearchRequest.getEndDate(),
+                hotelSearchRequest.getRoomsCount(), dateCount, pageable);
+
+        return hotelPriceDtos;
     }
 
     @Override

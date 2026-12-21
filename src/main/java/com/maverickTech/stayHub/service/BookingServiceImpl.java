@@ -149,7 +149,6 @@ public class BookingServiceImpl implements BookingService{
 
         User user = new User();
         user.setUserId(1L);
-        //create booking
 
         //TODO -  Calculate Dynamic pricing
         Booking booking = Booking.builder()

@@ -44,5 +44,4 @@ public class Hotel extends AuditableEntity {
     @JoinColumn(name = "owner_id", nullable = true)
     private User owner;
 
-
 }

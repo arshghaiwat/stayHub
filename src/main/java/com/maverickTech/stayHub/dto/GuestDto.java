@@ -12,10 +12,8 @@ import java.util.Set;
 public class GuestDto {
 
     private Long guestId;
-    private User user;
     private String name;
     private Gender gender;
     private Integer age;
-    private Set<BookingDto> bookings;
 
 }

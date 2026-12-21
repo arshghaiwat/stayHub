@@ -1,9 +1,7 @@
 package com.maverickTech.stayHub.controller;
 
-import com.maverickTech.stayHub.dto.HotelDto;
-import com.maverickTech.stayHub.dto.HotelInfoDto;
-import com.maverickTech.stayHub.dto.HotelSearchRequest;
-import com.maverickTech.stayHub.dto.RoomTypeDto;
+import com.maverickTech.stayHub.dto.*;
+import com.maverickTech.stayHub.repository.HotelMinPriceRepository;
 import com.maverickTech.stayHub.service.HotelService;
 import com.maverickTech.stayHub.service.InventoryService;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +19,7 @@ import java.util.List;
 @RequestMapping("/hotels")
 @RequiredArgsConstructor
 public class HotelBrowseController {
+    private final HotelMinPriceRepository hotelMinPriceRepository;
 
     private final InventoryService inventoryService;
     private final HotelService hotelService;
@@ -33,12 +32,22 @@ public class HotelBrowseController {
 
     }
 
+
+    @GetMapping("/search/price")
+    public ResponseEntity<Page<HotelPriceDto>> searchHotelsWithPrice(@RequestBody HotelSearchRequest hotelSearchRequest){
+
+        Page<HotelPriceDto> page = inventoryService.searchHotelWithPrice(hotelSearchRequest);
+        return new ResponseEntity<>(page, HttpStatus.OK);
+
+    }
+
     @GetMapping("/{hotelId}/info")
     public ResponseEntity<HotelInfoDto> getHotelInfo(@PathVariable Long hotelId){
 
         return ResponseEntity.ok(hotelService.getHotelInfoById(hotelId));
 
     }
+
 
     @GetMapping("/{hotelId}/availability")
     public ResponseEntity<List<RoomTypeDto>> getAvailableRoomTypes(

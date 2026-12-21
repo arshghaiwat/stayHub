@@ -1,6 +1,7 @@
 package com.maverickTech.stayHub.service;
 
 import com.maverickTech.stayHub.dto.HotelDto;
+import com.maverickTech.stayHub.dto.HotelPriceDto;
 import com.maverickTech.stayHub.dto.HotelSearchRequest;
 import com.maverickTech.stayHub.dto.RoomTypeDto;
 import com.maverickTech.stayHub.entity.RoomType;
@@ -23,4 +24,6 @@ public interface InventoryService {
             LocalDate checkOutDate,
             Integer roomsCount
     );
+
+    Page<HotelPriceDto> searchHotelWithPrice(HotelSearchRequest hotelSearchRequest);
 }

@@ -11,7 +11,7 @@ import java.util.Set;
 @Data
 public class BookingDto {
     private long bookingId;
-    private RoomType roomType;
+    private RoomTypeDto roomType;
     private List<Payment> payments;
     private Integer roomsCount;
     private LocalDate checkInDate;
