@@ -6,11 +6,13 @@ import com.maverickTech.stayHub.dto.GuestDto;
 import com.maverickTech.stayHub.entity.*;
 import com.maverickTech.stayHub.entity.enums.BookingStatus;
 import com.maverickTech.stayHub.exception.ResourceNotFoundException;
+import com.maverickTech.stayHub.exception.UnauthorizedException;
 import com.maverickTech.stayHub.repository.*;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 
@@ -37,9 +39,7 @@ public class BookingServiceImpl implements BookingService{
     }
 
     public User getCurrentUser(){
-        User user = new User();
-        user.setUserId(1L);
-        return user;
+        return (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
     @Override
@@ -49,9 +49,16 @@ public class BookingServiceImpl implements BookingService{
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(()-> new ResourceNotFoundException("Booking not found with id: "+bookingId));
 
-        if(hasBookingExpired(booking)){
-            throw new IllegalStateException("Booking has already expired.");
+        User user = getCurrentUser();
+        if(!user.equals(booking.getUser())){
+            throw new UnauthorizedException("Booking does not belong to this user with id: "+user.getUserId());
         }
+
+        if(hasBookingExpired(booking)){
+            throw new IllegalStateException("Booking has already expired");
+        }
+
+
 
         if(booking.getBookingStatus() != BookingStatus.RESERVED){
             throw new IllegalArgumentException("Booking is not under reserved state, cannot add guests.");

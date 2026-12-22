@@ -40,7 +40,7 @@ public class Hotel extends AuditableEntity {
     @Embedded
     private HotelContactInfo contactInfo;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id", nullable = true)
     private User owner;
 

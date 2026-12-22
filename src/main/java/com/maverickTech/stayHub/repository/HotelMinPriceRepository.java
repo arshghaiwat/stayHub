@@ -15,12 +15,24 @@ import java.util.Optional;
 public interface HotelMinPriceRepository extends JpaRepository<HotelMinPrice, Long> {
 
     @Query("""
-        SELECT new com.maverickTech.stayHub.dto.HotelPriceDto(i.hotel, AVG(i.price))
-                FROM HotelMinPrice i
-                        WHERE i.hotel.city = :city
-                                AND i.date >= :startDate AND i.date < :endDate
-                                        AND i.hotel.hotelActiveStatus = true
-        GROUP BY i.hotel      
+
+            SELECT new com.maverickTech.stayHub.dto.HotelPriceDto(
+                i.hotel.hotelId,
+                i.hotel.hotelName,
+                i.hotel.hotelCity,
+                i.hotel.hotelImage,
+                AVG(i.price)
+            )
+            FROM HotelMinPrice i
+            WHERE i.hotel.hotelCity = :city
+                AND i.date >= :startDate
+                AND i.date < :endDate
+                AND i.hotel.hotelActiveStatus = true
+            GROUP BY
+                i.hotel.hotelId,
+                i.hotel.hotelName,
+                i.hotel.hotelCity,
+                i.hotel.hotelImage
         """)
     Page<HotelPriceDto> findHotelsWithPrice(
             @Param("city") String city,

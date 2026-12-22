@@ -4,7 +4,9 @@ package com.maverickTech.stayHub.service;
 import com.maverickTech.stayHub.dto.RoomTypeDto;
 import com.maverickTech.stayHub.entity.Hotel;
 import com.maverickTech.stayHub.entity.RoomType;
+import com.maverickTech.stayHub.entity.User;
 import com.maverickTech.stayHub.exception.ResourceNotFoundException;
+import com.maverickTech.stayHub.exception.UnauthorizedException;
 import com.maverickTech.stayHub.repository.HotelRepository;
 import com.maverickTech.stayHub.repository.InventoryRepository;
 import com.maverickTech.stayHub.repository.RoomTypeRepository;
@@ -12,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -36,6 +39,12 @@ public class RoomTypeServiceImpl implements RoomTypeService{
                 .findById(hotelId)
                 .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
 
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
+
         RoomType roomType  = modelMapper.map(roomTypeDto, RoomType.class);
 
         roomType.setHotel(hotel);
@@ -59,6 +68,11 @@ public class RoomTypeServiceImpl implements RoomTypeService{
                 .findById(hotelId)
                 .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
 
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
 
         return hotel.getRoomType()
                 .stream()
@@ -90,6 +104,16 @@ public class RoomTypeServiceImpl implements RoomTypeService{
                         "Room type " + roomTypeId +
                                 " does not exist in hotel " + hotelId
                 ));
+
+        Hotel hotel = hotelRepository
+                .findById(hotelId)
+                .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
 
         inventoryService.deleteAllInventories(roomType);
         roomTypeRepository.delete(roomType);

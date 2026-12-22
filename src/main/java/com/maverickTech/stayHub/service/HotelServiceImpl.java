@@ -5,7 +5,9 @@ import com.maverickTech.stayHub.dto.HotelInfoDto;
 import com.maverickTech.stayHub.dto.RoomTypeDto;
 import com.maverickTech.stayHub.entity.Hotel;
 import com.maverickTech.stayHub.entity.RoomType;
+import com.maverickTech.stayHub.entity.User;
 import com.maverickTech.stayHub.exception.ResourceNotFoundException;
+import com.maverickTech.stayHub.exception.UnauthorizedException;
 import com.maverickTech.stayHub.repository.HotelRepository;
 import com.maverickTech.stayHub.repository.InventoryRepository;
 import com.maverickTech.stayHub.repository.RoomTypeRepository;
@@ -14,6 +16,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -36,6 +42,10 @@ public class HotelServiceImpl implements HotelService {
 
         Hotel hotel = modelMapper.map(hotelDto, Hotel.class);
         hotel.setHotelActiveStatus(false);
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        hotel.setOwner(user);
+
         HotelDto savedHotelDto = modelMapper.map(hotelRepository.save(hotel), HotelDto.class);
 
         log.info("Created a new hotel with ID: {}", savedHotelDto.getHotelId());
@@ -49,6 +59,22 @@ public class HotelServiceImpl implements HotelService {
 
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new ResourceNotFoundException(("Hotel not found with ID: " + hotelId)));
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null ||
+                !(authentication.getPrincipal() instanceof User)) {
+            throw new AuthenticationCredentialsNotFoundException(
+                    "Authentication required"
+            );
+        }
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
 
         return modelMapper.map(hotel, HotelDto.class);
     }
@@ -73,6 +99,12 @@ public class HotelServiceImpl implements HotelService {
                          ()->new ResourceNotFoundException("Hotel not found with ID: " + hotelId)
                  );
 
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
+
          modelMapper.map(hotelDto, hotel);
 
          hotelRepository.save(hotel);
@@ -89,6 +121,11 @@ public class HotelServiceImpl implements HotelService {
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
 
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
 
         for(RoomType roomType: hotel.getRoomType()){
             inventoryService.deleteAllInventories(roomType);
@@ -109,6 +146,12 @@ public class HotelServiceImpl implements HotelService {
 
        Hotel hotel = hotelRepository.findById(hotelId)
                .orElseThrow(()-> new ResourceNotFoundException("Hotel not found with ID: " + hotelId));
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnauthorizedException("This user does not own this hotel with id: "+ hotelId);
+        }
 
        hotel.setHotelActiveStatus(true);
 
